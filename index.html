@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Custom Sliders + UI Screen</title>
+
+<link href='https://cdn.boxicons.com/3.0.6/fonts/basic/boxicons.min.css' rel='stylesheet'>
+<link href='https://cdn.boxicons.com/3.0.6/fonts/brands/boxicons-brands.min.css' rel='stylesheet'>
+
+<style>
+  * {
+      margin: 0;
+      padding: 0;
+  }
+
+  html {
+    overflow-x: hidden;
+  }
+
+  body {
+      background: #f5f5f5;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+  }
+  
+  :root{
+    --slider-size: 380px;
+    --knob-size: 170px;
+    --padding: 100px;
+  }
+
+  body{
+    font-family: Inter, Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;  
+    margin: 0;
+    background-color: #eaeaea; /* opsional */
+  }
+
+  section{
+    display: flex;
+    width: fit-content;
+    height: fit-content;
+    padding: 20px;
+    border-radius: 10px;
+    justify-content: space-between;
+    gap: 30px;
+  }
+
+  .panel{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .slider{
+    width: var(--slider-size);
+    height: var(--slider-size);
+    background: #515151;
+    border: 6px solid #000;
+    border-radius: 50%;
+    position: relative;
+    user-select: none;
+  }
+
+  .slider-field{
+    position: absolute;
+    background: #33b5ff;
+    border: 6px solid #000;
+    border-radius: 80px;
+  }
+
+  .vertical .slider-field{
+    width: 140px;
+    height: 320px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .knob{
+    width: var(--knob-size);
+    height: var(--knob-size);
+    background: #000;
+    border-radius: 50%;
+    position: absolute;
+    transform: translate(-50%, -50%);
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .knob:active{
+    cursor: grabbing;
+  }
+
+  .value{
+    font-weight: 700;
+    font-size: 20px;
+    padding: 6px 12px;
+    border-radius: 6px;
+  }
+
+  .animate-return{
+    transition: left 260ms ease, top 260ms ease;
+  }
+
+  /* ===============================
+     UI SCREEN + BUTTONS
+  =============================== */
+
+  .ui-panel{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .dot-row{
+    display: flex;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+
+  .dot{
+    width: 18px;
+    height: 18px;
+    background: #555;
+    border: 3px solid #000;
+    border-radius: 50%;
+  }
+
+  .ui-screen{
+    display: absolute;
+    width: 260px;
+    height: 160px;
+    background: #000;
+    text-align: center;
+    align-items: center;
+    justify-items: center;
+    border: 6px solid #222;
+    border-radius: 12px;
+    box-sizing: border-box;
+  }
+
+  .ui-content{
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .ui-content-pid{
+    color: #fff;
+    margin-top: 25px;
+    font-size: 2rem;
+    display: flex;
+    text-align: center;
+    justify-content: space-between;
+    gap: 60px;
+  }
+
+  .ui-content-pidvalue{
+    color: #fff;
+    font-size: 1.5rem;
+    display: flex;
+    text-align: center;
+    justify-content: space-between;
+    gap: 15px;
+  }
+
+  .value {
+    font-weight: 100;
+  }
+
+  .value.selected {
+    font-weight: 550;
+  }
+
+  .ui-buttons{
+    display: flex;
+    gap: 18px;
+    margin-top: 6px;
+  }
+
+  .ui-btn{
+    width: 62px;
+    height: 62px;
+    background: #444;
+    border: 4px solid #000;
+    border-radius: 50%;
+    color: #fff;
+    cursor: pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align: center;
+  }
+
+  .ui-btn i {
+    color: #fff;
+    font-size: 2.5rem;
+  }
+
+  .ui-btn:active{
+    background: #777;
+  }
+
+  .joystick{
+    width: 380px;
+    height: 380px;
+    background: #515151;
+    border: 6px solid #000;
+    border-radius: 50%;
+    position: relative;
+    user-select: none;
+    touch-action:none;
+  }
+  .joy-area{
+    position:absolute;
+    width:260px;
+    height:260px;
+    background:#33b5ff;
+    border:6px solid #000;
+    border-radius:50%;
+    top:50%;left:50%;transform:translate(-50%,-50%);
+  }
+  .joy-knob{
+    width:170px;height:170px;
+    background:#000;
+    border-radius:50%;
+    position:absolute;
+    top:50%;left:50%;transform:translate(-50%,-50%);
+    touch-action:none;cursor:grab;
+  }
+  .joy-knob:active{cursor:grabbing;}
+
+  @media (max-width: 1000px) {
+
+    .joystick{
+      width: 300px;
+      height: 300px;
+    }
+    .joy-area{
+      width:240px;
+      height:240px;
+    }
+    .joy-knob{
+      width:150px;height:150px;
+    }
+
+    .vertical .slider-field{
+      width: 120px;
+      height: 240px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    :root{
+      --slider-size: 300px;
+      --knob-size: 150px;
+    }
+
+    .ui-screen{
+      scale: 80%;
+    }
+
+    .ui-btn{
+      scale: 90%;
+    }
+
+    .ui-buttons{
+      gap: 5px;
+    }
+
+    section{
+      gap: 1px;
+      max-width: max-content;
+      max-height: max-content;
+    }
+  }
+
+  @media (max-width: 900px) {
+
+    .joystick{
+      width: 280px;
+      height: 280px;
+    }
+    .joy-area{
+      width:220px;
+      height:220px;
+    }
+    .joy-knob{
+      width:130px;height:130px;
+    }
+
+    .vertical .slider-field{
+      width: 100px;
+      height: 200px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    :root{
+      --slider-size: 280px;
+      --knob-size: 130px;
+    }
+
+    .ui-screen{
+      scale: 80%;
+    }
+
+    .ui-btn{
+      scale: 90%;
+    }
+
+    .ui-buttons{
+      gap: 5px;
+    }
+
+    section{
+      gap: 1px;
+      max-width: max-content;
+      max-height: max-content;
+    }
+  }
+
+</style>
+</head>
+
+<body>
+<section class="wrap">
+  <!-- LEFT: Vertical Slider -->
+  <div class="panel">
+    <div class="slider vertical" id="vSlider">
+      <div class="slider-field"></div>
+      <div class="knob" id="vKnob"></div>
+    </div>
+    <div class="value" id="vValue">0</div>
+  </div>
+
+
+  <!-- MIDDLE: UI SCREEN + DOTS + BUTTONS -->
+  <div class="ui-panel">
+
+    <!-- 5 DOT INDICATORS -->
+    <div class="dot-row" id="dotRow">
+      <div class="dot" id="dot1"></div>
+      <div class="dot" id="dot2"></div>
+      <div class="dot" id="dot3"></div>
+      <div class="dot" id="dot4"></div>
+      <div class="dot" id="dot5"></div>
+    </div>
+
+    <div class="ui-screen" id="uiScreen">
+      <p class="ui-content">PID Settings</p>
+      <div class="ui-content-pid">
+        <p>P</p>
+        <p>I</p>
+        <p>D</p>
+      </div>
+      <div class="ui-content-pidvalue">
+        <span id="P-value" class="value">0.00</span>
+        <span id="I-value" class="value">0.00</span>
+        <span id="D-value" class="value">0.00</span>
+      </div>
+    </div>
+
+    <div class="ui-buttons">
+      <button class="ui-btn" id="btnL"><i class='bxr  bxs-caret-big-left'></i> </button>
+      <button class="ui-btn" id="btnOK"><i class='bxr  bxs-circle-outer-dashed-circle'></i> </button>
+      <button class="ui-btn" id="btnR"><i class='bxr  bxs-caret-big-right'></i> </button>
+    </div>
+
+  </div>
+
+  <!-- right: Analog Joystick -->
+  <div class="panel">
+    <div class="joystick" id="joy">
+      <div class="joy-area"></div>
+      <div class="joy-knob" id="joyKnob"></div>
+    </div>
+    <div class="value" id="joyValue">X:0 , Y:0</div>
+  </div>
+
+</section>
+
+<script>
+let selector = 2;
+let VP = 0.00;
+let VI = 0.00;
+let VD = 0.00;
+
+const P = document.getElementById("P-value");
+const I = document.getElementById("I-value");
+const D = document.getElementById("D-value");
+
+document.getElementById("btnOK").addEventListener("click", () => {
+  selector++;
+  if (selector > 3) selector = 1;
+  updateSelector();
+});
+
+document.getElementById("btnR").addEventListener("click", () => {
+  if (selector === 3) VP += 0.01;
+  if (selector === 2) VI += 0.01;
+  if (selector === 1) VD += 0.01;
+  updateValues();
+});
+
+document.getElementById("btnL").addEventListener("click", () => {
+  if (selector === 3) VP -= 0.01;
+  if (selector === 2) VI -= 0.01;
+  if (selector === 1) VD -= 0.01;
+  updateValues();
+});
+
+function updateValues() {
+  P.textContent = VP.toFixed(2);
+  I.textContent = VI.toFixed(2);
+  D.textContent = VD.toFixed(2);
+}
+
+//Tekan OK untuk reset value
+let okPressStart = 0;
+const LONG_PRESS_TIME = 500; // 0.5 detik
+
+const btnOK = document.getElementById("btnOK");
+
+btnOK.addEventListener("mousedown", () => {
+  okPressStart = Date.now();
+});
+
+btnOK.addEventListener("mouseup", () => {
+  let duration = Date.now() - okPressStart;
+
+  if (duration >= LONG_PRESS_TIME) {
+    // Long press → reset semua nilai
+    VP = 0;
+    VI = 0;
+    VD = 0;
+    updateValues();
+  } else {
+    // Short press → ganti selector
+    selector++;
+    if (selector > 3) selector = 1;
+    updateSelector();
+  }
+});
+
+function updateSelector() {
+
+  // Reset semua
+  P.classList.remove("selected");
+  I.classList.remove("selected");
+  D.classList.remove("selected");
+
+  // Beri highlight / bold ke yang aktif
+  if (selector === 3) P.classList.add("selected");
+  if (selector === 2) I.classList.add("selected");
+  if (selector === 1) D.classList.add("selected");
+}
+
+// Jalankan di awal
+updateValues();
+updateSelector();
+
+(function(){
+  // Reusable custom slider factory
+  function makeCustomSlider(opts){
+    const {sliderEl, knobEl, orientation, range, onChange, options = {}} = opts;
+    const padding = 100;
+    let pointerId = null, dragging = false;
+
+    const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+
+    function updateValueFromPos(pos){
+      const rect = sliderEl.getBoundingClientRect();
+      if(orientation === 'vertical'){
+        const min = padding;
+        const max = rect.height - padding;
+        let y = clamp(pos - rect.top, min, max);
+        knobEl.style.top = y + 'px';
+        knobEl.style.left = '50%';
+        const frac = (max - y) / (max - min);
+        const val = Math.round(frac * (range.max - range.min) + range.min);
+        onChange(val);
+      } else {
+        const min = padding;
+        const max = rect.width - padding;
+        let x = clamp(pos - rect.left, min, max);
+        knobEl.style.left = x + 'px';
+        knobEl.style.top = '50%';
+        const frac = (x - min) / (max - min);
+        const val = Math.round(frac * (range.max - range.min) + range.min);
+        onChange(val);
+      }
+    }
+
+    function onPointerDown(e){
+      e.preventDefault();
+      dragging = true;
+      pointerId = e.pointerId;
+      knobEl.setPointerCapture(pointerId);
+      knobEl.classList.remove('animate-return');
+    }
+
+    function onPointerMove(e){
+      if(!dragging || e.pointerId !== pointerId) return;
+      updateValueFromPos(orientation === 'vertical' ? e.clientY : e.clientX);
+    }
+
+    function onPointerUp(e){
+      if(!dragging || e.pointerId !== pointerId) return;
+      dragging = false;
+      try{ knobEl.releasePointerCapture(pointerId); }catch(err){}
+      pointerId = null;
+
+      if(options.returnToCenterOnRelease && orientation === 'horizontal'){
+        const rect = sliderEl.getBoundingClientRect();
+        const center = Math.round(rect.width/2);
+        knobEl.classList.add('animate-return');
+        knobEl.style.left = center + 'px';
+        knobEl.style.top = '50%';
+        const frac = (center - padding) / (rect.width - padding*2);
+        const val = Math.round(frac * (range.max - range.min) + range.min);
+        onChange(val);
+      }
+    }
+
+    knobEl.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+
+    function setInitial(){
+      const rect = sliderEl.getBoundingClientRect();
+      const min = padding;
+      const max = (orientation === 'vertical' ? rect.height : rect.width) - padding;
+      const initValue = (typeof options.initialValue === 'number') ? options.initialValue : (orientation === 'vertical' ? range.min : Math.round((range.max+range.min)/2));
+      const frac = (initValue - range.min) / (range.max - range.min);
+      const coord = (orientation === 'vertical') ? Math.round(max - frac * (max - min)) : Math.round(min + frac * (max - min));
+
+      if(orientation === 'vertical'){
+        knobEl.style.top = coord + 'px';
+        knobEl.style.left = '50%';
+      } else {
+        knobEl.style.left = coord + 'px';
+        knobEl.style.top = '50%';
+      }
+
+      onChange(initValue);
+    }
+
+    window.addEventListener('resize', setInitial);
+    requestAnimationFrame(setInitial);
+
+    return {
+      setValue(v){
+        // programmatically set value (clamped)
+        const rect = sliderEl.getBoundingClientRect();
+        const min = padding;
+        const max = (orientation === 'vertical' ? rect.height : rect.width) - padding;
+        const frac = (v - range.min) / (range.max - range.min);
+        const coord = orientation === 'vertical' ? Math.round(max - frac * (max - min)) : Math.round(min + frac * (max - min));
+        if(orientation === 'vertical') knobEl.style.top = coord + 'px'; else knobEl.style.left = coord + 'px';
+        onChange(Math.round(v));
+      }
+    };
+  }
+
+  // === Joystick ===
+  const joy = document.getElementById('joy');
+  const joyKnob = document.getElementById('joyKnob');
+  const joyVal = document.getElementById('joyValue');
+
+  let joyDragging=false, joyPID=null;
+
+  joyKnob.addEventListener('pointerdown',e=>{
+    joyDragging=true;
+    joyPID=e.pointerId;
+    joyKnob.setPointerCapture(joyPID);
+  });
+
+  window.addEventListener('pointermove',e=>{
+    if(!joyDragging||e.pointerId!==joyPID) return;
+
+    const r = joy.getBoundingClientRect();
+    const cx = r.left + r.width/2;
+    const cy = r.top + r.height/2;
+    const dx = e.clientX - cx;
+    const dy = e.clientY - cy;
+
+    const maxR = r.width/2 - 90;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    const scale = dist>maxR ? maxR/dist : 1;
+
+    const nx = dx*scale;
+    const ny = dy*scale;
+
+    joyKnob.style.left = (cx + nx - r.left) + "px";
+    joyKnob.style.top  = (cy + ny - r.top ) + "px";
+
+    const xVal = Math.round((nx/maxR)*100);
+    const yVal = Math.round((-ny/maxR)*100);
+    joyVal.textContent = `X:${xVal} , Y:${yVal}`;
+  });
+
+  window.addEventListener('pointerup',e=>{
+    if(e.pointerId!==joyPID) return;
+    joyDragging=false;
+    joyPID=null;
+
+    joyKnob.style.left = '50%';
+    joyKnob.style.top = '50%';
+    joyVal.textContent = "X:0 , Y:0";
+  });
+
+  // Create sliders
+  const v = makeCustomSlider({
+    sliderEl: document.getElementById('vSlider'),
+    knobEl: document.getElementById('vKnob'),
+    orientation: 'vertical',
+    range: {min:0, max:255},
+    options: {initialValue:0},
+    onChange: (val)=>{
+      document.getElementById('vValue').textContent = val;
+      document.getElementById('vSlider').dispatchEvent(new CustomEvent('slider-change',{detail:{value:val}}));
+    }
+  });
+
+  const r = makeCustomSlider({
+    sliderEl: document.getElementById('rSlider'),
+    knobEl: document.getElementById('rKnob'),
+    orientation: 'horizontal',
+    range: {min:0, max:100},
+    options: {initialValue:50, returnToCenterOnRelease:true},
+    onChange: (val)=>{
+      document.getElementById('rValue').textContent = val;
+      document.getElementById('rSlider').dispatchEvent(new CustomEvent('slider-change',{detail:{value:val}}));
+    }
+  });
+
+  // Buttons
+  document.getElementById('btnLeft').addEventListener('click', ()=>{
+    console.log('Left');
+  });
+  document.getElementById('btnOK').addEventListener('click', ()=>{
+    console.log('OK');
+  });
+  document.getElementById('btnRight').addEventListener('click', ()=>{
+    console.log('Right');
+  });
+
+})();
+</script>
+</body>
+</html>
